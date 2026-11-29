@@ -10,34 +10,34 @@
 <meta property="og:url" content="https://yakimov-med.github.io/topanatomiya/">
 <meta property="og:title" content="Тренажёр по топографической анатомии и оперативной хирургии">
 <meta property="og:description" content="Около 2400 тестов кафедры ТАиОХ ЧГУ к экзамену с ответами. Режимы «Тест», «Учить с повторами», «Карточки» и «Экзамен», удобно с телефона.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b5bdb'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23146B58'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Тренажёр по топографической анатомии и оперативной хирургии</title>
 <style>
 :root{
-  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --muted:#6b7280; --line:#e4e7ec;
-  --accent:#3b5bdb; --accent-soft:#e8ecfd;
-  --ok:#15803d; --ok-bg:#e7f6ec; --ok-line:#7fc79a;
-  --no:#c0392b; --no-bg:#fdecea; --no-line:#ea9a91;
-  --warn-bg:#fff7e6; --warn-line:#f0d08a;
+  --bg:#F6F4EF; --card:#FFFEFB; --ink:#1F1E1B; --muted:#5E5A52; --line:#E3DED4;
+  --accent:#24604F; --accent-soft:#E7EFEA; --on-accent:#FFFFFF;
+  --ok:#2C6B40; --ok-bg:#EBF3EA; --ok-line:#AAC9AF; --on-ok:#FFFFFF;
+  --no:#A23B2F; --no-bg:#F8EAE6; --no-line:#DCAAA1; --on-no:#FFFFFF;
+  --warn-bg:#F7EFDB; --warn-line:#D8C08D;
   --radius:14px;
-  --shadow:0 1px 2px rgba(16,24,40,.06), 0 6px 18px rgba(16,24,40,.06);
+  --shadow:0 1px 2px rgba(59,48,32,.06), 0 6px 18px rgba(59,48,32,.06);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#101318; --card:#171b22; --ink:#e8eaee; --muted:#9aa3af; --line:#272d37;
-    --accent:#7c93f5; --accent-soft:#232a3d;
-    --ok:#6ee7a0; --ok-bg:#12291d; --ok-line:#2f6b48;
-    --no:#ff9b90; --no-bg:#2c1614; --no-line:#7c3a33;
-    --warn-bg:#2a2313; --warn-line:#6b5a2a;
+    --bg:#191917; --card:#21201D; --ink:#EDE9E2; --muted:#B9B3A8; --line:#383631;
+    --accent:#9CCBB5; --accent-soft:#25352E; --on-accent:#122A20;
+    --ok:#96D3A8; --ok-bg:#1F3326; --ok-line:#47714F; --on-ok:#10261A;
+    --no:#F2A99F; --no-bg:#3D2623; --no-line:#7D4C45; --on-no:#3A1612;
+    --warn-bg:#35301F; --warn-line:#74653C;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#101318; --card:#171b22; --ink:#e8eaee; --muted:#9aa3af; --line:#272d37;
-  --accent:#7c93f5; --accent-soft:#232a3d;
-  --ok:#6ee7a0; --ok-bg:#12291d; --ok-line:#2f6b48;
-  --no:#ff9b90; --no-bg:#2c1614; --no-line:#7c3a33;
-  --warn-bg:#2a2313; --warn-line:#6b5a2a;
+  --bg:#191917; --card:#21201D; --ink:#EDE9E2; --muted:#B9B3A8; --line:#383631;
+  --accent:#9CCBB5; --accent-soft:#25352E; --on-accent:#122A20;
+  --ok:#96D3A8; --ok-bg:#1F3326; --ok-line:#47714F; --on-ok:#10261A;
+  --no:#F2A99F; --no-bg:#3D2623; --no-line:#7D4C45; --on-no:#3A1612;
+  --warn-bg:#35301F; --warn-line:#74653C;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 }
 .btn:hover{border-color:var(--accent)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{filter:brightness(1.07)}
 .btn.wide{width:100%}
 a.btn{text-decoration:none}
@@ -82,7 +82,7 @@ a.btn{text-decoration:none}
 .secrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-top:1px solid var(--line);text-align:left}
 .secrow:first-child{border-top:none}
 .secrow:hover{background:var(--accent-soft)}
-.secrow .box{flex:0 0 22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.secrow .box{flex:0 0 22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-size:13px;font-weight:700}
 .secrow.on .box{background:var(--accent);border-color:var(--accent)}
 .secrow.on .box::after{content:"✓"}
 .secrow .t{flex:1;min-width:0;font-size:15px;line-height:1.35}
@@ -125,12 +125,12 @@ a.btn{text-decoration:none}
   display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted)
 }
 .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
-.opt.sel .let{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.sel .let{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .opt.ok{border-color:var(--ok-line);background:var(--ok-bg)}
-.opt.ok .let{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ok .let{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
 .opt.ok .txt{color:var(--ok);font-weight:600;text-decoration:underline;text-decoration-color:var(--ok-line);text-underline-offset:3px}
 .opt.no{border-color:var(--no-line);background:var(--no-bg)}
-.opt.no .let{background:var(--no);border-color:var(--no);color:#fff}
+.opt.no .let{background:var(--no);border-color:var(--no);color:var(--on-no)}
 .opt.no .txt{color:var(--no);text-decoration:line-through;text-decoration-color:var(--no-line)}
 .opt.miss{border-style:dashed;border-color:var(--ok-line);background:var(--card)}
 .opt.miss .let{background:var(--card);border:1.5px dashed var(--ok);color:var(--ok)}

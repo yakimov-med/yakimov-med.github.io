@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://yakimov-med.github.io/ortopediya/">
 <meta property="og:title" content="Тренажёр по ортопедической стоматологии">
 <meta property="og:description" content="158 заданий с проверенными ответами. Режимы «Тест», «Учить с повторами» и «Карточки», удобно с телефона.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235B3E7A'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23146B58'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Тренажёр по ортопедической стоматологии</title>
 <style>
 /* Spectral © The Spectral Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt); подмножество знаков — ../fiziologia/fonts/make_fonts.py */
@@ -19,13 +19,13 @@
 :root{
   /* цвета: тёплая бумага, тёмные чернила, глубокий сливовый акцент; on-* — текст на заливке, контраст ≥ 4,5:1 */
   --bg:#F6F4EF; --card:#FFFEFB; --surface:#EFECE5; --ink:#1F1E1B; --muted:#5E5A52; --faint:#6E695F;
-  --line:#E3DED4; --line-strong:#BDB6A8; --accent:#5B3E7A; --accent-hover:#4A3165; --on-accent:#FFFFFF;
-  --accent-soft:#EFE9F4; --accent-text:#523870;
+  --line:#E3DED4; --line-strong:#BDB6A8; --accent:#24604F; --accent-hover:#1B4C3F; --on-accent:#FFFFFF;
+  --accent-soft:#E7EFEA; --accent-text:#1F5747;
   --ok:#2C6B40; --ok-bg:#EBF3EA; --ok-line:#AAC9AF; --on-ok:#FFFFFF;
   --no:#A23B2F; --no-bg:#F8EAE6; --no-line:#DCAAA1; --on-no:#FFFFFF;
   --warn:#7C5918; --warn-bg:#F7EFDB; --warn-line:#D8C08D;
   --promo-a:#2456D6; --promo-b:#C9303A; --on-promo:#FFFFFF;
-  --focus:#5B3E7A; --link:#5B3E7A; --selection:#E2D7EC; --shadow-c:#3B30200F;
+  --focus:#24604F; --link:#24604F; --selection:#D5E6DC; --shadow-c:#3B30200F;
   --radius:14px;
   --shadow:0 1px 2px var(--shadow-c);
   /* шрифты: заголовки, вопросы и варианты — Spectral (встроен), надписи интерфейса — системный шрифт телефона */
@@ -35,25 +35,25 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#191917; --card:#21201D; --surface:#2A2925; --ink:#EDE9E2; --muted:#B9B3A8; --faint:#A09A8F;
-    --line:#383631; --line-strong:#5F5B53; --accent:#C9B3E0; --accent-hover:#D8C7EA; --on-accent:#241733;
-    --accent-soft:#2F2638; --accent-text:#CDB9E3;
+    --line:#383631; --line-strong:#5F5B53; --accent:#9CCBB5; --accent-hover:#B6DBC9; --on-accent:#122A20;
+    --accent-soft:#25352E; --accent-text:#A9D4BF;
     --ok:#96D3A8; --ok-bg:#1F3326; --ok-line:#47714F; --on-ok:#10261A;
     --no:#F2A99F; --no-bg:#3D2623; --no-line:#7D4C45; --on-no:#3A1612;
     --warn:#E7C67E; --warn-bg:#35301F; --warn-line:#74653C;
     --promo-a:#2456D6; --promo-b:#C9303A; --on-promo:#FFFFFF;
-    --focus:#D8C7EA; --link:#CDB9E3; --selection:#3E3250; --shadow-c:#00000033;
+    --focus:#B6DBC9; --link:#A9D4BF; --selection:#33493E; --shadow-c:#00000033;
     --shadow:0 1px 2px var(--shadow-c);
   }
 }
 :root[data-theme="dark"]{
   --bg:#191917; --card:#21201D; --surface:#2A2925; --ink:#EDE9E2; --muted:#B9B3A8; --faint:#A09A8F;
-  --line:#383631; --line-strong:#5F5B53; --accent:#C9B3E0; --accent-hover:#D8C7EA; --on-accent:#241733;
-  --accent-soft:#2F2638; --accent-text:#CDB9E3;
+  --line:#383631; --line-strong:#5F5B53; --accent:#9CCBB5; --accent-hover:#B6DBC9; --on-accent:#122A20;
+  --accent-soft:#25352E; --accent-text:#A9D4BF;
   --ok:#96D3A8; --ok-bg:#1F3326; --ok-line:#47714F; --on-ok:#10261A;
   --no:#F2A99F; --no-bg:#3D2623; --no-line:#7D4C45; --on-no:#3A1612;
   --warn:#E7C67E; --warn-bg:#35301F; --warn-line:#74653C;
   --promo-a:#2456D6; --promo-b:#C9303A; --on-promo:#FFFFFF;
-  --focus:#D8C7EA; --link:#CDB9E3; --selection:#3E3250; --shadow-c:#00000033;
+  --focus:#B6DBC9; --link:#A9D4BF; --selection:#33493E; --shadow-c:#00000033;
   --shadow:0 1px 2px var(--shadow-c);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
