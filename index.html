@@ -1201,7 +1201,8 @@ function leftCount(){
     ? S.order.length - Object.keys(S.answers).length
     : S.queue.length;
 }
-function levelOf(id){ return (stats.level && stats.level[id]) || 0; }
+// уровень — только целое 0…3: из сохранения или переноса может прийти что угодно, а он идёт в HTML и в repeat()
+function levelOf(id){ var v = Math.floor(+(stats.level && stats.level[id])); return v >= 1 && v <= 3 ? v : 0; }
 function bumpLevel(id, delta){
   if(!stats.level) stats.level = {};
   var v = Math.max(0, Math.min(3, levelOf(id) + delta));
