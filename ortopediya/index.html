@@ -863,7 +863,10 @@ var STORAGE_OK = (function(){
        localStorage.removeItem("ortoped.check"); return ok; }catch(e){ return false; }
 })();
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
-var K_PROG="ortoped.progress.v1", K_STAT="ortoped.stats.v1", K_SET="ortoped.settings.v1", K_THEME="ortoped.theme.v1";
+/* На сайте sdaimed.ru статистика и попытка лежат в пространстве имён аккаунта (SD_SYNC.ns, например «u5.»):
+   у каждого аккаунта в браузере свои. На GitHub SD_SYNC нет — ключи прежние. */
+var NS = (window.SD_SYNC && SD_SYNC.ns) || "";
+var K_PROG=NS+"ortoped.progress.v1", K_STAT=NS+"ortoped.stats.v1", K_SET="ortoped.settings.v1", K_THEME="ortoped.theme.v1";
 var stats = LS.get(K_STAT, null);
 // что угодно, кроме объекта нужной формы (испорченная запись, чужая версия), заменяем пустым
 function obj(v){ return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
@@ -872,6 +875,9 @@ stats.wrong = obj(stats.wrong); stats.level = obj(stats.level); stats.seen = obj
 if(!Array.isArray(stats.marked)) stats.marked = [];
 stats.answered = +stats.answered || 0; stats.right = +stats.right || 0;
 function saveStats(){ LS.set(K_STAT, stats); }
+/* Прогресс на сервере (sdaimed.ru, app/js/sync.js): каждое изменение статистики — операцией, те же правила
+   сервер повторяет у себя (Progress::apply). s — показ, r — ответ, l — уровень ±1, m — отметка, z — сброс. */
+function sdOp(a){ if(window.SD_SYNC) SD_SYNC.op(a); }
 /* Сколько подходов вопрос уже попадался. Счётчика раньше не было: вопросы с отметкой
    выученности или ошибкой из старой статистики считаем попадавшимися один раз. */
 function seenOf(id){ return stats.seen[id] || ((stats.level[id] || stats.wrong[id]) ? 1 : 0); }
@@ -1190,7 +1196,7 @@ function wrongIds(){ return Object.keys(stats.wrong).filter(hasId); }
 
 $("btn-reset").onclick=function(){
   if(!confirm("Стереть статистику, историю показов, список ошибок и отметки? Сами вопросы останутся.")) return;
-  stats={wrong:{},marked:[],level:{},seen:{},answered:0,right:0}; saveStats(); LS.del(K_PROG); paintMenu();
+  stats={wrong:{},marked:[],level:{},seen:{},answered:0,right:0}; saveStats(); sdOp(["z"]); LS.del(K_PROG); paintMenu();
 };
 
 /* ================= СЕССИЯ ================= */
@@ -1276,6 +1282,7 @@ function bumpLevel(id, delta){
   if(!stats.level) stats.level = {};
   var v = Math.max(0, Math.min(3, levelOf(id) + delta));
   if(v === 0) delete stats.level[id]; else stats.level[id] = v;
+  sdOp(["l", id, delta > 0 ? 1 : -1]);
 }
 function learnedCount(){
   var n = 0;
@@ -1620,7 +1627,7 @@ function commit(surrender, selfGraded){
   var ok = !surrender && same(curSel, q.c);
   var prev = S.answers[qi];
   // попавшимся вопрос считается один раз за подход, сколько бы раз его ни спросили
-  if(!prev) stats.seen[q.id] = seenOf(q.id) + 1;
+  if(!prev){ stats.seen[q.id] = seenOf(q.id) + 1; sdOp(["s", q.id]); }
   // lvl0 — уровень вопроса до подхода: по нему видно, что вопрос выучен именно сейчас
   var ans = {given: curSel.slice(), ok: ok, gaveUp: !!surrender, lvl0: prev ? prev.lvl0 : levelOf(q.id)};
   // «впишите»: что вписал (для разбора) и засчитал ли сам после «Не совпало»
@@ -1665,6 +1672,7 @@ function commit(surrender, selfGraded){
 }
 function record(id, ok){
   stats.answered++; if(ok) stats.right++;
+  sdOp(["r", id, ok ? 1 : 0]);
   if(ok) delete stats.wrong[id];
   else stats.wrong[id] = (stats.wrong[id] || 0) + 1;
 }
@@ -1771,6 +1779,7 @@ function notes(fb, q, extra){
 function toggleMark(){
   var q = QS[curQi], k = stats.marked.indexOf(q.id);
   if(k >= 0) stats.marked.splice(k, 1); else stats.marked.push(q.id);
+  sdOp(["m", q.id, k >= 0 ? 0 : 1]);
   saveStats();
   var multi = q.c.length > 1 || (S.strict && SEC[q.s].multi);
   renderActions(multi, stats.marked.indexOf(q.id) >= 0);
@@ -1812,6 +1821,8 @@ function finish(){
   var need = Math.ceil(total * EXAM.pass / 100), passed = clean >= need;
   // в экзамене ответы попадают в «Мои ошибки» и общий счёт только сейчас (во время экзамена это было бы подсказкой)
   if(exam && !S.recorded){
+    // итог одного подхода, завершённого в двух вкладках, сервер засчитает один раз — постоянный токен от времени начала
+    if(window.SD_SYNC) SD_SYNC.key(S.started);
     seen.forEach(function(qi){ record(QS[qi].id, S.answers[qi].ok); });
     S.recorded = true; saveStats();
   }
