@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Евгений Якимов">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Тренажёр переехал на sdaimed.ru</title>
+<noscript><meta http-equiv="refresh" content="0; url=https://sdaimed.ru/fiziologia/?ot=gh"></noscript>
+</head>
+<body style="margin:0;min-height:100vh;background:#244F3D;color:#fff;font:17px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<main style="box-sizing:border-box;max-width:40rem;margin:0 auto;padding:max(32px,env(safe-area-inset-top)) 20px 32px">
+<div id="sd-zakryto" hidden></div>
+<noscript><p>Тренажёр переехал: <a href="https://sdaimed.ru/fiziologia/?ot=gh" style="color:#fff">открыть на sdaimed.ru</a>.</p></noscript>
+<p style="margin-top:40px;font-size:13px;opacity:.75">Евгений Якимов, группа М-03-24 · <a href="https://t.me/Thesameboss" style="color:#fff">Telegram</a></p>
+</main>
+<script id="sd-pereezd-cfg">window.SD_PEREEZD={"slug": "fiziologia", "site": "https://sdaimed.ru", "zakryto": true};</script>
+<script id="sd-pereezd-js">
+/* Плашка «Новая версия на sdaimed.ru» — вставляется publish.py только в копии на GitHub Pages
+   (тренажёры из «_pereezd» в publish.json); dist/ и выгрузка для сайта её не содержат.
+   «Перенести прогресс» собирает ключи localStorage пяти тренажёров (на sdaimed.ru ключи те же),
+   сжимает и передаёт во фрагменте адреса (#…) — фрагмент не уходит ни на какой сервер.
+   Запасной путь — файл sdaimed-progress.json, его принимает страница sdaimed.ru/perenos.
+   «Позже» сворачивает плашку на 3 дня в тонкую строку (не убирает: иначе перенос и файл прогресса
+   было бы нечем вернуть); по строке плашка разворачивается. ?perenos в адресе — сразу полная плашка. */
+(function () {
+  var CFG = window.SD_PEREEZD || {};
+  var SITE = CFG.site || 'https://sdaimed.ru';
+  var SLUG = CFG.slug || '';
+  var KEY = /^(physio|topa|patfiz|travma|ortoped)\.(progress|stats|settings|theme|night)\.v1$/;
+  var LATER = 'sd.pereezd.pozzhe', DONE = 'sd.pereezd.byl';
+  var MAXURL = 1500000;
+  var GREEN = '#244F3D';
+  var st = null;
+  try { st = window.localStorage; } catch (e) {}
+  function get(k) { try { return st ? st.getItem(k) : null; } catch (e) { return null; } }
+  function set(k, v) { try { if (st) st.setItem(k, v); } catch (e) {} }
+  var force = /(^|&)perenos(=|&|$)/.test(location.search.slice(1));
+  var mini = !force && Date.now() - (+get(LATER) || 0) < 3 * 86400000;
+
+  function collect() {
+    var k = {}, n = 0;
+    if (!st) return null;
+    try {
+      for (var i = 0; i < st.length; i++) {
+        var key = st.key(i);
+        if (KEY.test(key)) { var v = st.getItem(key); if (typeof v === 'string') { k[key] = v; n++; } }
+      }
+    } catch (e) { return null; }
+    return n ? { v: 1, from: location.host, k: k } : null;
+  }
+  function hasProgress(d) {
+    if (!d) return false;
+    for (var key in d.k) { if (/\.(progress|stats)\.v1$/.test(key)) return true; }
+    return false;
+  }
+  function b64u(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function pack(d) {
+    var u = new TextEncoder().encode(JSON.stringify(d));
+    var raw = function () { return 'v1.r.' + b64u(u); };
+    if (typeof CompressionStream === 'undefined') return Promise.resolve(raw());
+    return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()
+      .then(function (b) { return 'v1.z.' + b64u(new Uint8Array(b)); }, raw);
+  }
+  function download(d) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' }));
+    a.download = 'sdaimed-progress.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  var open = SITE + '/' + (SLUG ? SLUG + '/' : '') + '?ot=gh';
+  var FONT = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; // без кавычек: строка идёт в style="…"
+  var box = null;
+
+  function fullHtml(has, was) {
+    var btn = 'display:inline-block;margin:8px 8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid #fff;font:600 14px/1.2 ' + FONT + ';cursor:pointer;text-decoration:none';
+    var text = was
+      ? 'Новая версия тренажёра — на <b>sdaimed.ru</b>, вы туда уже заходили. Если перенос не закончили, его можно повторить. Здесь можно продолжать заниматься.'
+      : 'У тренажёра есть новая версия на <b>sdaimed.ru</b>. Там выходят исправления и можно сообщить об ошибке. '
+        + 'Во время пилота полный доступ бесплатный после входа через VK или Яндекс. Здесь можно продолжать заниматься.';
+    return '<div style="max-width:46rem;margin:0 auto">' + '<div>' + text + '</div>'
+      + '<div>'
+      + (has && !was ? '<button type="button" data-a="perenos" style="' + btn + ';background:#fff;color:' + GREEN + '">Перенести прогресс</button>'
+                     : '<a href="' + open + '" data-a="open" style="' + btn + ';background:#fff;color:' + GREEN + '">Открыть новую версию</a>')
+      + (has && was ? '<button type="button" data-a="perenos" style="' + btn + ';background:transparent;color:#fff">Перенести ещё раз</button>' : '')
+      + '<button type="button" data-a="later" style="' + btn + ';background:transparent;color:#fff">Позже</button>'
+      + '</div>'
+      + (has ? '<div style="margin-top:6px;font-size:12.5px;opacity:.9">Ссылка открылась не в том браузере? '
+        + '<a href="#" data-a="file" style="color:#fff;text-decoration:underline">Скачать файл прогресса</a> и загрузите его на sdaimed.ru/perenos.</div>' : '')
+      + '<div data-a="msg" style="margin-top:6px;font-size:12.5px" hidden></div>'
+      + '</div>';
+  }
+  function miniHtml(has) {
+    // одна тонкая строка; вся строка — кнопка «развернуть» (крупная цель для пальца)
+    return '<button type="button" data-a="expand" aria-expanded="false" style="display:block;width:100%;max-width:46rem;margin:0 auto;'
+      + 'padding:0;border:0;background:transparent;color:#fff;font:13px/1.35 ' + FONT + ';text-align:left;cursor:pointer">'
+      + 'Новая версия — на <b>sdaimed.ru</b> · <span style="text-decoration:underline">'
+      + (has ? 'Перенести прогресс' : 'Подробнее') + '</span></button>';
+  }
+  function render(compact) {
+    var data = collect(), has = hasProgress(data), was = !!get(DONE);
+    box.style.cssText = 'box-sizing:border-box;width:100%;background:' + GREEN + ';color:#fff;text-align:left;'
+      + (compact ? 'padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));'
+                 : 'padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));')
+      + 'font:14px/1.4 ' + FONT;
+    box.setAttribute('data-vid', compact ? 'mini' : 'full');
+    box.innerHTML = compact ? miniHtml(has) : fullHtml(has, was);
+  }
+
+  function build() {
+    box = document.createElement('div');
+    box.id = 'sd-pereezd';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Новая версия на sdaimed.ru');
+    render(mini);
+    box.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-a]') : ev.target;
+      var a = t && t.getAttribute('data-a');
+      if (a === 'later') { set(LATER, String(Date.now())); render(true); }
+      else if (a === 'expand') { render(false); var f = box.querySelector('[data-a]'); if (f && f.focus) f.focus(); }
+      else if (a === 'file') { ev.preventDefault(); var d0 = collect(); if (d0) download(d0); }
+      else if (a === 'perenos') {
+        var d = collect();
+        if (!d) { location.href = open; return; }
+        t.disabled = true;
+        var m = box.querySelector('[data-a="msg"]');
+        pack(d).then(function (p) {
+          var url = SITE + '/perenos?ot=gh' + (SLUG ? '&t=' + encodeURIComponent(SLUG) : '') + '#' + p;
+          if (url.length > MAXURL) {
+            download(d);
+            m.textContent = 'Прогресса слишком много для ссылки — скачан файл. Откройте sdaimed.ru/perenos и загрузите его.';
+            m.hidden = false; t.disabled = false; return;
+          }
+          set(DONE, String(Date.now()));
+          location.href = url;
+        }).catch(function () {
+          t.disabled = false;
+          m.textContent = 'Не получилось подготовить ссылку. Скачайте файл прогресса и загрузите его на sdaimed.ru/perenos.';
+          m.hidden = false;
+        });
+      }
+    });
+    document.body.insertBefore(box, document.body.firstChild);
+  }
+  /* Режим «закрыто» (publish.json → _zakryto): тренажёра на странице больше нет, только эта карточка.
+     Прогресса нет или уже перенесён — сразу на sdaimed.ru; есть — предложить перенести (иначе он пропадёт). */
+  function closed() {
+    var data = collect(), has = hasProgress(data), was = !!get(DONE);
+    if (!has || (was && !force)) {
+      location.replace(open);
+      return;
+    }
+    var btn = 'display:inline-block;margin:10px 8px 0 0;padding:12px 18px;border-radius:12px;font:600 16px/1.2 ' + FONT + ';cursor:pointer;text-decoration:none';
+    var card = document.getElementById('sd-zakryto');
+    card.innerHTML = '<h1 style="font:700 24px/1.25 ' + FONT + ';margin:0 0 12px">Тренажёр переехал на sdaimed.ru</h1>'
+      + '<p style="margin:0 0 8px">В этом браузере сохранён ваш прогресс: ошибки, отметки, пройденные вопросы. '
+      + 'Перенесите его — на новом сайте он продолжится с того же места.</p>'
+      + '<p style="margin:0 0 8px;opacity:.85">Вход на sdaimed.ru — через VK ID или Яндекс ID. Если вам дали промокод, введите его после входа.</p>'
+      + '<div><button type="button" data-a="perenos" style="' + btn + ';border:0;background:#fff;color:' + GREEN + '">Перенести прогресс и открыть</button>'
+      + '<a href="' + open + '" style="' + btn + ';border:1px solid #fff;color:#fff">Открыть без переноса</a></div>'
+      + '<p style="margin:14px 0 0;font-size:14px;opacity:.9">Ссылка откроется не в том браузере? '
+      + '<a href="#" data-a="file" style="color:#fff">Скачать файл прогресса</a> и загрузить его на sdaimed.ru/perenos.</p>'
+      + '<p data-a="msg" style="margin:8px 0 0;font-size:14px" hidden></p>';
+    box = card;
+    card.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-a]') : ev.target;
+      var a = t && t.getAttribute('data-a');
+      if (a === 'file') { ev.preventDefault(); var d0 = collect(); if (d0) download(d0); }
+      else if (a === 'perenos') {
+        t.disabled = true;
+        var m = card.querySelector('[data-a="msg"]');
+        pack(data).then(function (p) {
+          var url = SITE + '/perenos?ot=gh' + (SLUG ? '&t=' + encodeURIComponent(SLUG) : '') + '#' + p;
+          if (url.length > MAXURL) {
+            download(data);
+            m.textContent = 'Прогресса слишком много для ссылки — скачан файл. Откройте sdaimed.ru/perenos и загрузите его.';
+            m.hidden = false; t.disabled = false; return;
+          }
+          set(DONE, String(Date.now()));
+          location.href = url;
+        }).catch(function () {
+          t.disabled = false;
+          m.textContent = 'Не получилось подготовить ссылку. Скачайте файл прогресса и загрузите его на sdaimed.ru/perenos.';
+          m.hidden = false;
+        });
+      }
+    });
+    card.hidden = false;
+  }
+  if (CFG.zakryto) {
+    if (document.getElementById('sd-zakryto')) closed(); else document.addEventListener('DOMContentLoaded', closed);
+    return;
+  }
+  if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+})();
+</script>
+</body>
+</html>
